@@ -9,6 +9,7 @@ Conçue pour être respectueuse et rassurante : textes grands, voix (vitesse ré
 
 ## Captures
 
+![Ma liste](ma_liste.jpg)
 ![Mon total — récapitulatif des courses](mon-total.jpg)
 
 ## Fonctionnalités
@@ -34,7 +35,7 @@ L'application fonctionne hors-ligne dans le navigateur (rien n'est envoyé, tout
 - `sw.js` — service worker (cache hors-ligne)
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — icônes
 - `sury.jpg` — photo de Sury-le-Comtal
-- `mon-total.jpg` — capture du récapitulatif des courses
+- `ma_liste.jpg`, `mon-total.jpg` — captures de l'écran des courses
 
 ## Origine
 Sauvegarde reconstituée depuis le déploiement Netlify (`belles-salamandres`, équipe `franck-ety`), puis améliorée sur GitHub.
