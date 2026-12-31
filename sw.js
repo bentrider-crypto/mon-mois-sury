@@ -1,5 +1,5 @@
 /* Mon mois — service worker : tout reste sur le téléphone, rien ne part. */
-const CACHE = "mon-mois-v4";
+const CACHE = "mon-mois-v5";
 const SHELL = [
   "./",
   "./index.html",

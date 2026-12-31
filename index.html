@@ -85,10 +85,15 @@ p{margin:0 0 12px}
 .ticket-total .bigline.over{color:var(--red)}
 .modal{position:fixed;inset:0;background:rgba(43,33,24,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px}
 .modal.on{display:flex}
-.sheet{background:var(--cream);border-radius:28px 28px 18px 18px;max-width:620px;width:100%;padding:20px 16px 18px;border:2px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2)}
-.sheet .bigemoji{font-size:54px;text-align:center;line-height:1;margin-bottom:6px}
-.sheet h2{text-align:center;margin:0 0 8px;font-size:24px}
+.sheet{background:var(--cream);border-radius:28px 28px 18px 18px;max-width:620px;width:100%;padding:20px 16px 18px;border:2px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);max-height:86vh;overflow-y:auto}
+.sheet h2{text-align:center;margin:0 0 8px;font-size:23px;letter-spacing:.5px}
 .sheet p{font-size:18px;text-align:center;margin:0 0 10px}
+.sheet .items{border-bottom:2px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+.sheet .items .line{display:flex;gap:8px;padding:7px 0;font-size:17px;border-bottom:1px dashed var(--line)}
+.sheet .items .line:last-child{border-bottom:0}
+.sheet .items .tn{flex:1}
+.sheet .items .tq{color:var(--muted);font-size:15px}
+.sheet .items .tp{font-weight:800;min-width:66px;text-align:right}
 .sheet .sum{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
 .sheet .sum .line{display:flex;justify-content:space-between;padding:6px 0;font-size:18px}
 .sheet .sum .line strong{font-size:20px}
@@ -179,8 +184,8 @@ footer{text-align:center;color:var(--muted);font-size:15px;padding:18px 14px 6px
       <button class="tile t-r" data-go="aides"><span class="em">🤝</span><span>PARLER À QUELQU'UN</span></button>
     </div>
     <div class="soft"><span class="em">🔒</span><span>Rien n'est envoyé. Tout reste dans ton téléphone.</span></div>
-    <div class="mini">Tu peux te tromper : on peut toujours recommencer. 🤗</div>
-    <button class="slowbtn" id="slowToggle">🐢 Écouter plus lentement</button>
+    <div class="mini">Prends ton temps. Personne ne te juge.</div>
+    <button class="slowbtn" id="slowToggle">🐢 Vitesse de la voix : normale</button>
   </section>
 
   <!-- COURSES -->
@@ -212,10 +217,10 @@ footer{text-align:center;color:var(--muted);font-size:15px;padding:18px 14px 6px
         <button class="btn ghost" id="listenTicket" style="margin-top:10px;min-height:54px;font-size:18px">🔊 Écouter mon total</button>
       </div>
 
-      <button class="btn" id="finishShop" style="margin-top:12px;background:var(--green)">✅ C'est bon, j'ai fini</button>
+      <button class="btn" id="finishShop" style="margin-top:12px;background:var(--ink)">🧾 Voir mon récapitulatif</button>
       <button class="btn ghost" id="clearCart" style="margin-top:10px">🧹 Vider ma liste</button>
       <div class="note">💡 Garde toujours 5 € pour le bus ou un imprévu.</div>
-      <div class="mini">Si tu te trompes, touche − ou recommence. Pas de souci. 🤗</div>
+      <div class="mini">Touche − pour enlever un produit, ↺ pour recommencer.</div>
     </div>
   </section>
 
@@ -248,7 +253,7 @@ footer{text-align:center;color:var(--muted);font-size:15px;padding:18px 14px 6px
       <small>par jour</small>
     </div>
     <button class="btn ghost" id="listenMoney" style="margin-top:12px;min-height:54px;font-size:18px">🔊 Écouter le résultat</button>
-    <div class="mini">Si tu te trompes, touche − et on corrige. 🤗</div>
+    <div class="mini">Touche − pour baisser, + pour monter.</div>
   </section>
 
   <!-- AIDES -->
@@ -265,7 +270,7 @@ footer{text-align:center;color:var(--muted);font-size:15px;padding:18px 14px 6px
   <!-- PAPIERS -->
   <section class="view" id="v-papiers" data-title="MES PAPIERS" data-say="Prends tes papiers en photo. Comme ça tu les as toujours avec toi. Si tu n'as pas encore un papier, ce n'est pas grave.">
     <p class="big">Prends-les en photo 📷</p>
-    <p>Comme ça, tu les as toujours avec toi. Pas besoin de tout avoir aujourd'hui.</p>
+    <p>Comme ça, tu les as toujours avec toi. Ajoute-les un par un, quand tu veux.</p>
     <ul class="pap" id="docs"></ul>
     <div class="note">🔒 Les photos restent dans ton téléphone. Personne d'autre ne les voit.</div>
   </section>
@@ -275,12 +280,13 @@ footer{text-align:center;color:var(--muted);font-size:15px;padding:18px 14px 6px
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="modal" id="finishModal" aria-hidden="true">
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="Résumé des courses">
-    <div class="bigemoji" id="finishEm">🛍️</div>
-    <h2 id="finishTitle">Tes courses</h2>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Récapitulatif des courses">
+    <h2 id="finishTitle">🧾 Récapitulatif</h2>
     <p id="finishMsg"></p>
+    <div class="items" id="finishItems"></div>
     <div class="sum" id="finishSum"></div>
-    <button class="btn" id="finishClose" style="background:var(--green)">👍 D'accord, je garde ma liste</button>
+    <button class="btn" id="finishClose" style="background:var(--green)">✅ Terminer, garder ma liste</button>
+    <button class="btn ghost" id="listenFinish" style="margin-top:10px">🔊 Écouter le récapitulatif</button>
     <button class="btn ghost" id="shareTicket" style="margin-top:10px">📤 Envoyer ma liste</button>
     <button class="btn ghost" id="finishBack" style="margin-top:10px">↩️ Modifier ma liste</button>
   </div>
@@ -330,7 +336,7 @@ function paintSlow(){
   var b = $("#slowToggle");
   if(!b) return;
   b.classList.toggle("on", !!slow);
-  b.textContent = slow ? "🐢 Voix lente : activée" : "🐢 Écouter plus lentement";
+  b.textContent = slow ? "🐢 Vitesse de la voix : lente" : "🐢 Vitesse de la voix : normale";
 }
 paintSlow();
 $("#slowToggle").addEventListener("click", function(){
@@ -460,7 +466,9 @@ function renderShop(){
   var pct = budget > 0 ? Math.min(100, Math.round(total / budget * 100)) : 0;
   $("#ticketBarFill").style.width = pct + "%";
   $("#ticketBar").classList.toggle("over", rest < 0);
-  $("#ticketBarTxt").textContent = rest < 0 ? "On ajuste ensemble : enlève un produit 🤏" : "Ça passe, tu peux payer 👍";
+  $("#ticketBarTxt").textContent = rest < 0
+    ? "Il manque " + fmt(Math.abs(rest)) + " : touche − sur un produit"
+    : (budget > 0 ? "Il te reste " + fmt(rest) : "Commence par choisir ton budget");
 }
 
 function fmt(n){
@@ -481,25 +489,31 @@ function ticketSummary(){
   }
   return { total:total, count:count, rest:(budget||0)-total, lines:lines };
 }
+function finishSpeech(s){
+  return "Total à payer : " + fmtShort(s.total) + ". Tu avais " + fmtShort(budget||0) + ". " +
+    (s.rest < 0 ? "Il manque " + fmtShort(Math.abs(s.rest)) + ". Touche modifier ma liste pour enlever un produit."
+                : "Il te reste " + fmtShort(s.rest) + ".");
+}
 function showFinish(){
   var s = ticketSummary();
   var ok = s.rest >= 0;
-  $("#finishEm").textContent = ok ? "🛍️" : "🤏";
-  $("#finishTitle").textContent = ok ? "C'est bon, tu peux payer" : "On ajuste ensemble";
+  $("#finishTitle").textContent = "🧾 Récapitulatif";
   $("#finishMsg").textContent = ok
-    ? "Tu as choisi " + s.count + " produit" + (s.count>1?"s":"") + ". Le total est écrit en bas."
-    : "Il manque un peu d'argent. Tu peux enlever un produit et on recalcule.";
+    ? "Tu as " + s.count + " produit" + (s.count>1?"s":"") + ". Le total est à la caisse."
+    : "Il manque " + fmt(Math.abs(s.rest)) + " pour tout prendre.";
+  $("#finishItems").innerHTML = s.lines.map(function(l){
+    return '<div class="line">' + l + '</div>';
+  }).join("");
   $("#finishSum").innerHTML =
     '<div class="line"><span>Tu avais</span><strong>' + fmt(budget||0) + '</strong></div>' +
     '<div class="line"><span>Total à payer</span><strong>' + fmt(s.total) + '</strong></div>' +
     '<div class="line" style="color:' + (ok?'var(--green)':'var(--terra)') + ';font-weight:800"><span>' + (ok?'Il te reste':'Il manque') + '</span><strong>' + fmt(Math.abs(s.rest)) + '</strong></div>';
   var share = $("#shareTicket");
-  if(share) share.style.display = (s.count && navigator.share) ? "" : "none";
+  if(share) share.style.display = s.count ? "" : "none";
   $("#finishModal").classList.add("on");
-  say(ok
-    ? "C'est bon. Total " + fmtShort(s.total) + ". Il te reste " + fmtShort(s.rest) + "."
-    : "On ajuste ensemble. Il manque " + fmtShort(Math.abs(s.rest)) + ". Tu peux enlever un produit.");
+  say(finishSpeech(s));
 }
+$("#listenFinish").addEventListener("click", function(){ say(finishSpeech(ticketSummary())); });
 $("#finishShop").addEventListener("click", showFinish);
 $("#finishClose").addEventListener("click", function(){ $("#finishModal").classList.remove("on"); go("home"); });
 $("#finishBack").addEventListener("click", function(){ $("#finishModal").classList.remove("on"); });
