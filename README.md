@@ -10,7 +10,7 @@ Conçue pour être respectueuse et rassurante : textes grands, voix (vitesse ré
 ## Captures
 
 ![Ma liste](ma_liste.jpg)
-![Mon total — récapitulatif des courses](mon-total.jpg)
+![Aide](help.jpg)
 
 ## Fonctionnalités
 - **Mes courses** : choix du budget, produits illustrés, liste avec total, barre « il te reste / il manque », récapitulatif de caisse, écoute vocale et envoi de la liste.
@@ -35,7 +35,7 @@ L'application fonctionne hors-ligne dans le navigateur (rien n'est envoyé, tout
 - `sw.js` — service worker (cache hors-ligne)
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — icônes
 - `sury.jpg` — photo de Sury-le-Comtal
-- `ma_liste.jpg`, `mon-total.jpg` — captures de l'écran des courses
+- `ma_liste.jpg`, `help.jpg` — captures de l'application
 
 ## Origine
 Sauvegarde reconstituée depuis le déploiement Netlify (`belles-salamandres`, équipe `franck-ety`), puis améliorée sur GitHub.
