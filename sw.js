@@ -1,12 +1,13 @@
 /* Mon mois — service worker : tout reste sur le téléphone, rien ne part. */
-const CACHE = "mon-mois-v2";
+const CACHE = "mon-mois-v4";
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
-  "./icon-maskable-512.png"
+  "./icon-maskable-512.png",
+  "./sw.js"
 ];
 
 self.addEventListener("install", (e) => {

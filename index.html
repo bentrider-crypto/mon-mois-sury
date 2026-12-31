@@ -19,7 +19,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;line-height:1.35}
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:20px;line-height:1.35}
+button,a{font-family:inherit}
 body{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
   padding:10px 12px;background:var(--cream);border-bottom:2px solid var(--line)}
@@ -72,6 +73,25 @@ p{margin:0 0 12px}
 .prod .minus{position:absolute;top:6px;left:6px;background:#fff;border:2px solid var(--ink);border-radius:999px;
   width:28px;height:28px;font-size:18px;font-weight:800;line-height:1;cursor:pointer;padding:0}
 .note{background:#fff3d6;border:2px solid #e6bd63;border-radius:16px;padding:12px;font-size:17px;margin:12px 0}
+.ticket-list{list-style:none;margin:0;padding:0}
+.ticket-list li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:17px}
+.ticket-list li:last-child{border-bottom:0}
+.ticket-list .tn{flex:1}
+.ticket-list .tq{color:var(--muted);font-size:15px}
+.ticket-list .tp{font-weight:800;min-width:64px;text-align:right}
+.ticket-total{margin-top:10px;border-top:2px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.ticket-total .line{display:flex;justify-content:space-between;font-size:17px}
+.ticket-total .bigline{font-size:22px;font-weight:900;color:var(--green);padding-top:6px}
+.ticket-total .bigline.over{color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(43,33,24,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px}
+.modal.on{display:flex}
+.sheet{background:var(--cream);border-radius:28px 28px 18px 18px;max-width:620px;width:100%;padding:20px 16px 18px;border:2px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.sheet .bigemoji{font-size:54px;text-align:center;line-height:1;margin-bottom:6px}
+.sheet h2{text-align:center;margin:0 0 8px;font-size:24px}
+.sheet p{font-size:18px;text-align:center;margin:0 0 10px}
+.sheet .sum{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.sheet .sum .line{display:flex;justify-content:space-between;padding:6px 0;font-size:18px}
+.sheet .sum .line strong{font-size:20px}
 .step{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;
   box-shadow:0 2px 0 rgba(90,58,34,.10)}
 .step .lbl{font-size:15px;letter-spacing:1px;color:var(--muted);font-weight:800}
@@ -113,7 +133,26 @@ p{margin:0 0 12px}
   display:grid;place-items:center;font-size:24px;cursor:pointer;flex:0 0 auto;overflow:hidden;padding:0}
 .doc .ph img{width:100%;height:100%;object-fit:cover}
 .doc .ph.has{border-style:solid;border-color:var(--green)}
-footer{text-align:center;color:var(--muted);font-size:14px;padding:18px 14px 6px}
+footer{text-align:center;color:var(--muted);font-size:15px;padding:18px 14px 6px}
+.hello{background:var(--cream);border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.hello .hh{font-size:22px;font-weight:800;margin-bottom:4px}
+.hello .hs{font-size:17px;color:#3a2c1f}
+.soft{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;
+  font-size:16px;color:#3a2c1f;margin:12px 0;display:flex;align-items:center;gap:10px}
+.soft .em{font-size:24px}
+.mini{font-size:16px;color:var(--muted);text-align:center;margin:8px 0 0}
+.bar{height:14px;border-radius:999px;background:#efe2cc;overflow:hidden;margin:10px 0 4px}
+.bar span{display:block;height:100%;border-radius:999px;background:var(--green);transition:width .2s}
+.bar.over span{background:var(--terra)}
+.barlbl{font-size:15px;color:var(--muted);display:flex;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;border-radius:999px;padding:14px 22px;font-size:18px;font-weight:700;
+  z-index:80;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;text-align:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.slowbtn{font-size:18px;padding:10px 14px;min-height:44px;border-radius:14px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;display:block;width:100%;margin-top:10px}
+.slowbtn.on{background:#e7f0e9;border-color:var(--green);color:var(--green)}
 </style>
 </head>
 <body>
@@ -128,34 +167,60 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:18px 14px 6px
 <main>
 
   <!-- ACCUEIL -->
-  <section class="view on" id="v-home" data-title="MON MOIS" data-say="Mon mois. Choisis ce dont tu as besoin aujourd'hui.">
+  <section class="view on" id="v-home" data-title="MON MOIS" data-say="Bonjour. Choisis ce que tu veux faire aujourd'hui. Tu peux écouter chaque écran, et tu peux toujours recommencer.">
+    <div class="hello">
+      <div class="hh">Bonjour 👋</div>
+      <div class="hs">Choisis ce dont tu as besoin. Touche 🔊 pour écouter.</div>
+    </div>
     <div class="tiles">
       <button class="tile t-b" data-go="courses"><span class="em">🛒</span><span>MES COURSES</span></button>
       <button class="tile t-g" data-go="argent"><span class="em">💶</span><span>MON ARGENT</span></button>
       <button class="tile t-o" data-go="papiers"><span class="em">📄</span><span>MES PAPIERS</span></button>
-      <button class="tile t-r" data-go="aides"><span class="em">🆘</span><span>BESOIN D'AIDE</span></button>
+      <button class="tile t-r" data-go="aides"><span class="em">🤝</span><span>PARLER À QUELQU'UN</span></button>
     </div>
-    <footer>Rien n'est envoyé. Tout reste dans ton téléphone.</footer>
+    <div class="soft"><span class="em">🔒</span><span>Rien n'est envoyé. Tout reste dans ton téléphone.</span></div>
+    <div class="mini">Tu peux te tromper : on peut toujours recommencer. 🤗</div>
+    <button class="slowbtn" id="slowToggle">🐢 Écouter plus lentement</button>
   </section>
 
   <!-- COURSES -->
-  <section class="view" id="v-courses" data-title="MES COURSES" data-say="Dis combien tu as d'argent. Ensuite touche les produits. La somme qui reste se calcule toute seule.">
+  <section class="view" id="v-courses" data-title="MES COURSES" data-say="Choisis combien tu as en poche. Ensuite touche ce que tu veux acheter. On calcule ensemble, sans se presser.">
     <div id="pick">
-      <p class="big">TU AS COMBIEN ?</p>
+      <p class="big">TU AS COMBIEN ? 🪙</p>
+      <p>Choisis l'argent que tu as dans ta poche.</p>
       <div class="numpad" id="pickNums"></div>
     </div>
     <div id="shop" class="hidden">
       <div class="budget" id="budget">
-        <div><div class="lbl">IL TE RESTE</div><div class="val" id="rest">0 €</div></div>
-        <button class="iconbtn" id="reset" aria-label="Effacer">↺</button>
+        <div><div class="lbl" id="restLbl">👍 IL TE RESTE</div><div class="val" id="rest">0 €</div></div>
+        <button class="iconbtn" id="reset" aria-label="Recommencer">↺</button>
       </div>
+      <p class="big" style="margin:6px 0 8px">Touche ce que tu veux acheter 👇</p>
       <div class="grid2" id="prods"></div>
+
+      <div class="card" id="ticket" style="margin-top:14px">
+        <h2 style="font-size:21px;margin-bottom:10px">🧾 Ma liste</h2>
+        <div id="ticketEmpty" style="color:var(--muted);font-size:17px">Tu n'as encore rien choisi. Touche un produit.</div>
+        <ul class="ticket-list" id="ticketList"></ul>
+        <div class="bar" id="ticketBar"><span id="ticketBarFill" style="width:0%"></span></div>
+        <div class="barlbl"><span id="ticketBarTxt">Ça passe 👍</span></div>
+        <div class="ticket-total">
+          <div class="line"><span>Total à payer</span><strong id="ticketTotal">0,00 €</strong></div>
+          <div class="line"><span>Tu avais</span><span id="ticketBudget">0,00 €</span></div>
+          <div class="line bigline" id="ticketRestLine"><span id="ticketRestLabel">Il te reste</span><strong id="ticketRest">0,00 €</strong></div>
+        </div>
+        <button class="btn ghost" id="listenTicket" style="margin-top:10px;min-height:54px;font-size:18px">🔊 Écouter mon total</button>
+      </div>
+
+      <button class="btn" id="finishShop" style="margin-top:12px;background:var(--green)">✅ C'est bon, j'ai fini</button>
+      <button class="btn ghost" id="clearCart" style="margin-top:10px">🧹 Vider ma liste</button>
       <div class="note">💡 Garde toujours 5 € pour le bus ou un imprévu.</div>
+      <div class="mini">Si tu te trompes, touche − ou recommence. Pas de souci. 🤗</div>
     </div>
   </section>
 
   <!-- ARGENT -->
-  <section class="view" id="v-argent" data-title="MON ARGENT" data-say="Combien il te reste d'argent, et combien de jours avant les prochaines rentrées. On va voir combien tu peux dépenser par jour.">
+  <section class="view" id="v-argent" data-title="MON ARGENT" data-say="Combien il te reste, et combien de jours avant les prochaines rentrées. On regarde ensemble combien tu peux dépenser par jour.">
     <div class="step">
       <div class="lbl">ARGENT QUI RESTE</div>
       <div class="mid">
@@ -182,13 +247,15 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:18px 14px 6px
       <div class="v" id="perDay">0 €</div>
       <small>par jour</small>
     </div>
+    <button class="btn ghost" id="listenMoney" style="margin-top:12px;min-height:54px;font-size:18px">🔊 Écouter le résultat</button>
+    <div class="mini">Si tu te trompes, touche − et on corrige. 🤗</div>
   </section>
 
   <!-- AIDES -->
-  <section class="view" id="v-aides" data-title="BESOIN D'AIDE" data-say="Choisis ce qui t'arrive. Tu auras un numéro à appeler et la phrase exacte à dire.">
+  <section class="view" id="v-aides" data-title="PARLER À QUELQU'UN" data-say="Tu n'as pas à te débrouiller seul. Choisis ce qui t'arrive : il y a une personne à appeler et une phrase à dire.">
     <div id="aidesList"></div>
     <div id="localBox"></div>
-    <footer>Tu n'as pas à expliquer toute ta vie. Une phrase suffit.</footer>
+    <div class="soft"><span class="em">🤝</span><span>Tu n'as pas à expliquer toute ta vie. Une phrase suffit.</span></div>
   </section>
 
   <section class="view" id="v-aideDetail" data-title="AIDE">
@@ -196,14 +263,28 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:18px 14px 6px
   </section>
 
   <!-- PAPIERS -->
-  <section class="view" id="v-papiers" data-title="MES PAPIERS" data-say="Prends tes papiers en photo. Comme ça tu les as toujours sur toi. Il y a sept papiers importants.">
-    <p class="big">PRENDS-LES EN PHOTO 📷</p>
-    <p>Comme ça, tu les as toujours avec toi.</p>
+  <section class="view" id="v-papiers" data-title="MES PAPIERS" data-say="Prends tes papiers en photo. Comme ça tu les as toujours avec toi. Si tu n'as pas encore un papier, ce n'est pas grave.">
+    <p class="big">Prends-les en photo 📷</p>
+    <p>Comme ça, tu les as toujours avec toi. Pas besoin de tout avoir aujourd'hui.</p>
     <ul class="pap" id="docs"></ul>
     <div class="note">🔒 Les photos restent dans ton téléphone. Personne d'autre ne les voit.</div>
   </section>
 
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="finishModal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Résumé des courses">
+    <div class="bigemoji" id="finishEm">🛍️</div>
+    <h2 id="finishTitle">Tes courses</h2>
+    <p id="finishMsg"></p>
+    <div class="sum" id="finishSum"></div>
+    <button class="btn" id="finishClose" style="background:var(--green)">👍 D'accord, je garde ma liste</button>
+    <button class="btn ghost" id="shareTicket" style="margin-top:10px">📤 Envoyer ma liste</button>
+    <button class="btn ghost" id="finishBack" style="margin-top:10px">↩️ Modifier ma liste</button>
+  </div>
+</div>
 
 <input type="file" id="file" accept="image/*" capture="environment" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 
@@ -244,17 +325,42 @@ $("#back").addEventListener("click", function(){
 /* ---------- voix ---------- */
 var canSpeak = ("speechSynthesis" in window);
 $("#say").style.display = canSpeak ? "" : "none";
+var slow = store.get("mm_slow", false);
+function paintSlow(){
+  var b = $("#slowToggle");
+  if(!b) return;
+  b.classList.toggle("on", !!slow);
+  b.textContent = slow ? "🐢 Voix lente : activée" : "🐢 Écouter plus lentement";
+}
+paintSlow();
+$("#slowToggle").addEventListener("click", function(){
+  slow = !slow;
+  store.set("mm_slow", slow);
+  paintSlow();
+  if(slow) say("La voix est plus lente maintenant.");
+  else say("La voix est normale maintenant.");
+});
 function say(txt){
   if(!canSpeak || !txt) return;
   try{
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(txt);
     u.lang = "fr-FR";
-    u.rate = 0.85;
+    u.rate = slow ? 0.68 : 0.85;
     var fr = speechSynthesis.getVoices().filter(function(v){ return /^fr/i.test(v.lang); })[0];
     if(fr) u.voice = fr;
     speechSynthesis.speak(u);
   }catch(e){}
+}
+
+var toastTimer = null;
+function toast(txt){
+  var el = $("#toast");
+  if(!el) return;
+  el.textContent = txt;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("on"); }, 2600);
 }
 if(canSpeak && speechSynthesis.getVoices().length === 0){
   speechSynthesis.addEventListener("voiceschanged", function(){});
@@ -320,16 +426,41 @@ function renderShop(){
     if(m) m.addEventListener("click", function(ev){
       ev.stopPropagation();
       cart[i] = Math.max(0, (cart[i] || 0) - 1);
+      if(cart[i] === 0) delete cart[i];
       store.set("mm_cart", cart); renderShop();
     });
     box.appendChild(d);
   });
   var total = 0;
-  for(var k in cart) total += cart[k] * PRODS[k].p;
+  var items = [];
+  for(var k in cart){
+    var q = cart[k];
+    if(q > 0){ total += q * PRODS[k].p; items.push({i:k, q:q, p:PRODS[k]}); }
+  }
   var rest = (budget || 0) - total;
   $("#rest").textContent = fmt(rest);
   $("#budget").classList.toggle("over", rest < 0);
-  $("#rest").previousElementSibling.textContent = rest < 0 ? "✋ TROP CHER" : "👍 IL TE RESTE";
+  $("#restLbl").textContent = rest < 0 ? "✋ TROP CHER" : "👍 IL TE RESTE";
+
+  var list = $("#ticketList");
+  list.innerHTML = "";
+  items.forEach(function(it){
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="tn">' + it.p.e + ' ' + it.p.n + '</span>' +
+      '<span class="tq">x' + it.q + '</span>' +
+      '<span class="tp">' + fmt(it.q * it.p.p) + '</span>';
+    list.appendChild(li);
+  });
+  $("#ticketEmpty").style.display = items.length ? "none" : "block";
+  $("#ticketTotal").textContent = fmt(total);
+  $("#ticketBudget").textContent = fmt(budget || 0);
+  $("#ticketRest").textContent = fmt(rest);
+  $("#ticketRestLabel").textContent = rest < 0 ? "Il manque" : "Il te reste";
+  $("#ticketRestLine").className = "line bigline" + (rest < 0 ? " over" : "");
+  var pct = budget > 0 ? Math.min(100, Math.round(total / budget * 100)) : 0;
+  $("#ticketBarFill").style.width = pct + "%";
+  $("#ticketBar").classList.toggle("over", rest < 0);
+  $("#ticketBarTxt").textContent = rest < 0 ? "On ajuste ensemble : enlève un produit 🤏" : "Ça passe, tu peux payer 👍";
 }
 
 function fmt(n){
@@ -337,6 +468,60 @@ function fmt(n){
   return n.toFixed(2).replace(".", ",") + " €";
 }
 function fmtShort(n){ return (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0).replace(".", ",") + " €"; }
+
+function ticketSummary(){
+  var total = 0, count = 0, lines = [];
+  for(var k in cart){
+    var q = cart[k] || 0;
+    if(q > 0){
+      total += q * PRODS[k].p;
+      count += q;
+      lines.push(PRODS[k].e + " " + PRODS[k].n + " x" + q + " = " + fmt(q * PRODS[k].p));
+    }
+  }
+  return { total:total, count:count, rest:(budget||0)-total, lines:lines };
+}
+function showFinish(){
+  var s = ticketSummary();
+  var ok = s.rest >= 0;
+  $("#finishEm").textContent = ok ? "🛍️" : "🤏";
+  $("#finishTitle").textContent = ok ? "C'est bon, tu peux payer" : "On ajuste ensemble";
+  $("#finishMsg").textContent = ok
+    ? "Tu as choisi " + s.count + " produit" + (s.count>1?"s":"") + ". Le total est écrit en bas."
+    : "Il manque un peu d'argent. Tu peux enlever un produit et on recalcule.";
+  $("#finishSum").innerHTML =
+    '<div class="line"><span>Tu avais</span><strong>' + fmt(budget||0) + '</strong></div>' +
+    '<div class="line"><span>Total à payer</span><strong>' + fmt(s.total) + '</strong></div>' +
+    '<div class="line" style="color:' + (ok?'var(--green)':'var(--terra)') + ';font-weight:800"><span>' + (ok?'Il te reste':'Il manque') + '</span><strong>' + fmt(Math.abs(s.rest)) + '</strong></div>';
+  var share = $("#shareTicket");
+  if(share) share.style.display = (s.count && navigator.share) ? "" : "none";
+  $("#finishModal").classList.add("on");
+  say(ok
+    ? "C'est bon. Total " + fmtShort(s.total) + ". Il te reste " + fmtShort(s.rest) + "."
+    : "On ajuste ensemble. Il manque " + fmtShort(Math.abs(s.rest)) + ". Tu peux enlever un produit.");
+}
+$("#finishShop").addEventListener("click", showFinish);
+$("#finishClose").addEventListener("click", function(){ $("#finishModal").classList.remove("on"); go("home"); });
+$("#finishBack").addEventListener("click", function(){ $("#finishModal").classList.remove("on"); });
+$("#finishModal").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("on"); });
+$("#listenTicket").addEventListener("click", function(){
+  var s = ticketSummary();
+  if(!s.count){ say("Tu n'as encore rien choisi. Touche un produit pour commencer."); return; }
+  say("Total à payer : " + fmtShort(s.total) + ". " + (s.rest < 0 ? "Il manque " : "Il te reste ") + fmtShort(Math.abs(s.rest)) + ".");
+});
+$("#shareTicket").addEventListener("click", function(){
+  var s = ticketSummary();
+  var txt = "🛒 Ma liste\n" + s.lines.join("\n") + "\nTotal : " + fmt(s.total) + "\n" +
+    (s.rest < 0 ? "Il manque " : "Il reste ") + fmt(Math.abs(s.rest));
+  if(navigator.share){
+    navigator.share({ text:txt }).catch(function(){});
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(txt).then(function(){ toast("📋 Liste copiée"); });
+  }
+});
+$("#clearCart").addEventListener("click", function(){
+  cart = {}; store.set("mm_cart", cart); renderShop(); toast("🧹 La liste est vide"); say("La liste est vide. On recommence quand tu veux.");
+});
 
 if(budget !== null){ $("#pick").classList.add("hidden"); $("#shop").classList.remove("hidden"); renderShop(); }
 
@@ -348,6 +533,11 @@ function renderMoney(){
   var per = days > 0 ? money / days : 0;
   $("#perDay").textContent = fmtShort(per);
 }
+$("#listenMoney").addEventListener("click", function(){
+  var per = days > 0 ? money / days : 0;
+  say("Il te reste " + fmtShort(money) + ", pour " + days + " jour" + (days>1?"s":"") + ". " +
+      "Tu peux dépenser " + fmtShort(per) + " par jour.");
+});
 document.addEventListener("click", function(e){
   var mv = e.target.closest("[data-mv]");
   if(mv){
@@ -464,10 +654,14 @@ var LOCAL = [
 
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
 
+document.addEventListener("click", function(e){
+  if(e.target.closest(".call")) toast("📞 Tu peux appeler, c'est ton droit");
+});
+
 function showAide(k){
   var a = AIDES[k];
-  var html = '<div class="phrase"><div class="k">TU DIS ÇA :</div><span class="q">« ' + esc(a.phrase) + ' »</span></div>';
-  html += '<button class="btn" id="sayPhrase">🔊 ÉCOUTER LA PHRASE</button>';
+  var html = '<div class="phrase"><div class="k">TU PEUX DIRE ÇA :</div><span class="q">« ' + esc(a.phrase) + ' »</span></div>';
+  html += '<button class="btn" id="sayPhrase">🔊 Écouter la phrase</button>';
   a.blocks.forEach(function(b){
     html += '<div class="card" style="margin-top:12px"><h2>' + esc(b.t) + '</h2><p>' + esc(b.d) + '</p>';
     if(b.tel) html += '<a class="call" href="tel:' + esc(b.tel) + '">📞 APPELER LE ' + esc(b.tel) + '</a>';
@@ -537,6 +731,8 @@ $("#file").addEventListener("change", function(e){
       try{ localStorage.setItem("mm_pap_" + id, JSON.stringify(data)); }
       catch(err){ alert("La mémoire du téléphone est pleine. Enlève une photo."); return; }
       paintDoc(id);
+      toast("✅ Photo gardée dans ton téléphone");
+      say("C'est gardé. Personne d'autre ne le voit.");
     };
     img.src = rd.result;
   };
