@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf3e6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon mois">
+<title>Mon mois</title>
+<style>
+:root{
+  --bg:#fbf3e6; --ink:#2b2118; --muted:#6b5a48; --line:#e9d8c1;
+  --cream:#fffaf1; --card:#fffdf8;
+  --blue:#2f5f8f; --green:#2f6b4f; --orange:#a9701a; --red:#b3261e; --terra:#c0562f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;line-height:1.35}
+body{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
+  padding:10px 12px;background:var(--cream);border-bottom:2px solid var(--line)}
+header h1{font-size:19px;margin:0;flex:1;text-align:center;letter-spacing:.8px}
+.woven{height:8px;margin-bottom:12px;opacity:.9;
+  background:repeating-linear-gradient(90deg,var(--terra) 0 16px,#e0a63c 16px 32px,var(--green) 32px 48px,#7b4a2a 48px 64px)}
+.iconbtn{border:0;background:#f4e7d2;color:var(--ink);border-radius:14px;width:54px;height:54px;
+  font-size:22px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.iconbtn:active{transform:scale(.94)}
+main{padding:14px;max-width:620px;margin:0 auto}
+.view{display:none}
+.view.on{display:block}
+.hidden{display:none!important}
+p{margin:0 0 12px}
+.big{font-size:22px;font-weight:800}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border:0;border-radius:24px;color:#fff;min-height:154px;padding:16px;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
+  font-size:20px;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 5px 0 rgba(90,58,34,.22)}
+.tile .em{font-size:48px;line-height:1}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(90,58,34,.22)}
+.t-b{background:var(--blue)} .t-g{background:var(--green)}
+.t-o{background:var(--orange)} .t-r{background:var(--red)}
+.btn{border:0;border-radius:18px;background:var(--ink);color:#fff;font-size:21px;font-weight:800;
+  padding:18px 20px;width:100%;cursor:pointer;min-height:66px}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:10px}
+.numpad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.num{border:2px solid var(--line);background:var(--card);border-radius:18px;font-size:24px;font-weight:800;
+  padding:18px 0;cursor:pointer;box-shadow:0 2px 0 rgba(90,58,34,.10)}
+.num:active{background:#f4e7d2}
+.budget{background:var(--ink);color:#fff;border-radius:20px;padding:14px 16px;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  box-shadow:0 4px 0 rgba(90,58,34,.25)}
+.budget .lbl{font-size:15px;opacity:.9;letter-spacing:1px}
+.budget .val{font-size:36px;font-weight:900;line-height:1.1}
+.budget.over{background:var(--red)}
+.budget.over .val{font-size:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod{position:relative;background:var(--card);border:2px solid var(--line);border-radius:20px;
+  padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;
+  min-height:106px;box-shadow:0 2px 0 rgba(90,58,34,.10)}
+.prod:active{background:#f7ead6;transform:translateY(1px)}
+.prod .em{font-size:38px;line-height:1.1}
+.prod .nm{font-size:16px}
+.prod .pr{font-size:17px;font-weight:800}
+.prod .qty{position:absolute;top:6px;right:6px;background:var(--terra);color:#fff;border-radius:999px;
+  min-width:26px;height:26px;display:grid;place-items:center;font-size:15px;font-weight:800}
+.prod .minus{position:absolute;top:6px;left:6px;background:#fff;border:2px solid var(--ink);border-radius:999px;
+  width:28px;height:28px;font-size:18px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+.note{background:#fff3d6;border:2px solid #e6bd63;border-radius:16px;padding:12px;font-size:17px;margin:12px 0}
+.step{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;
+  box-shadow:0 2px 0 rgba(90,58,34,.10)}
+.step .lbl{font-size:15px;letter-spacing:1px;color:var(--muted);font-weight:800}
+.step .mid{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.step .v{font-size:34px;font-weight:900}
+.pm{width:64px;height:64px;border-radius:18px;border:2px solid var(--ink);background:var(--card);
+  color:var(--ink);font-size:26px;font-weight:800;cursor:pointer}
+.pm:active{background:#f4e7d2}
+.result{background:var(--green);color:#fff;border-radius:20px;padding:18px;text-align:center;
+  box-shadow:0 4px 0 rgba(90,58,34,.25)}
+.result .k{font-size:16px;letter-spacing:1px;opacity:.92}
+.result .v{font-size:46px;font-weight:900;line-height:1.1}
+.result small{display:block;font-size:15px;opacity:.92;margin-top:6px}
+.aide{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);
+  border:2px solid var(--line);border-left:9px solid var(--red);border-radius:18px;
+  padding:14px;margin-bottom:10px;font-size:19px;font-weight:700;cursor:pointer;
+  box-shadow:0 2px 0 rgba(90,58,34,.10)}
+.aide:active{background:#f7ead6}
+.aide .em{font-size:32px}
+.call{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;
+  background:var(--green);color:#fff;border-radius:18px;padding:20px;font-size:23px;font-weight:900;margin:12px 0;
+  box-shadow:0 3px 0 rgba(90,58,34,.22)}
+.call:active{transform:translateY(2px);box-shadow:none}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;
+  box-shadow:0 2px 0 rgba(90,58,34,.08)}
+.card h2{font-size:19px;margin:0 0 6px}
+.card p{font-size:17px;margin:0;color:#3a2c1f}
+.phrase{background:var(--ink);color:#fff;border-radius:20px;padding:16px;margin:12px 0;
+  box-shadow:0 3px 0 rgba(90,58,34,.2)}
+.phrase .k{font-size:14px;letter-spacing:1.5px;opacity:.85;margin-bottom:8px}
+.phrase .q{font-size:21px;font-weight:700;display:block;line-height:1.4}
+.pap{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.pap li{font-size:17px}
+.doc{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);
+  border-radius:18px;padding:10px;margin-bottom:10px;box-shadow:0 2px 0 rgba(90,58,34,.08)}
+.doc .em{font-size:30px}
+.doc .tx{flex:1;font-size:17px;font-weight:600}
+.doc .ph{width:56px;height:56px;border-radius:14px;border:2px dashed #b9a184;background:#fdf7ec;
+  display:grid;place-items:center;font-size:24px;cursor:pointer;flex:0 0 auto;overflow:hidden;padding:0}
+.doc .ph img{width:100%;height:100%;object-fit:cover}
+.doc .ph.has{border-style:solid;border-color:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:18px 14px 6px}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="iconbtn hidden" id="back" aria-label="Retour">←</button>
+  <h1 id="ttl">MON MOIS</h1>
+  <button class="iconbtn" id="say" aria-label="Écouter">🔊</button>
+</header>
+<div class="woven" aria-hidden="true"></div>
+
+<main>
+
+  <!-- ACCUEIL -->
+  <section class="view on" id="v-home" data-title="MON MOIS" data-say="Mon mois. Choisis ce dont tu as besoin aujourd'hui.">
+    <div class="tiles">
+      <button class="tile t-b" data-go="courses"><span class="em">🛒</span><span>MES COURSES</span></button>
+      <button class="tile t-g" data-go="argent"><span class="em">💶</span><span>MON ARGENT</span></button>
+      <button class="tile t-o" data-go="papiers"><span class="em">📄</span><span>MES PAPIERS</span></button>
+      <button class="tile t-r" data-go="aides"><span class="em">🆘</span><span>BESOIN D'AIDE</span></button>
+    </div>
+    <footer>Rien n'est envoyé. Tout reste dans ton téléphone.</footer>
+  </section>
+
+  <!-- COURSES -->
+  <section class="view" id="v-courses" data-title="MES COURSES" data-say="Dis combien tu as d'argent. Ensuite touche les produits. La somme qui reste se calcule toute seule.">
+    <div id="pick">
+      <p class="big">TU AS COMBIEN ?</p>
+      <div class="numpad" id="pickNums"></div>
+    </div>
+    <div id="shop" class="hidden">
+      <div class="budget" id="budget">
+        <div><div class="lbl">IL TE RESTE</div><div class="val" id="rest">0 €</div></div>
+        <button class="iconbtn" id="reset" aria-label="Effacer">↺</button>
+      </div>
+      <div class="grid2" id="prods"></div>
+      <div class="note">💡 Garde toujours 5 € pour le bus ou un imprévu.</div>
+    </div>
+  </section>
+
+  <!-- ARGENT -->
+  <section class="view" id="v-argent" data-title="MON ARGENT" data-say="Combien il te reste d'argent, et combien de jours avant les prochaines rentrées. On va voir combien tu peux dépenser par jour.">
+    <div class="step">
+      <div class="lbl">ARGENT QUI RESTE</div>
+      <div class="mid">
+        <button class="pm" data-mv="money" data-d="-10">−</button>
+        <span class="v" id="moneyV">0 €</span>
+        <button class="pm" data-mv="money" data-d="10">+</button>
+      </div>
+    </div>
+    <div class="step">
+      <div class="lbl">JOURS QUI RESTENT</div>
+      <div class="mid">
+        <button class="pm" data-mv="days" data-d="-1">−</button>
+        <span class="v" id="daysV">0</span>
+        <button class="pm" data-mv="days" data-d="1">+</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" data-days="7">7 JOURS</button>
+        <button class="btn ghost" data-days="15">15 JOURS</button>
+        <button class="btn ghost" data-days="30">30 JOURS</button>
+      </div>
+    </div>
+    <div class="result" id="res">
+      <div class="k">TU PEUX DÉPENSER</div>
+      <div class="v" id="perDay">0 €</div>
+      <small>par jour</small>
+    </div>
+  </section>
+
+  <!-- AIDES -->
+  <section class="view" id="v-aides" data-title="BESOIN D'AIDE" data-say="Choisis ce qui t'arrive. Tu auras un numéro à appeler et la phrase exacte à dire.">
+    <div id="aidesList"></div>
+    <div id="localBox"></div>
+    <footer>Tu n'as pas à expliquer toute ta vie. Une phrase suffit.</footer>
+  </section>
+
+  <section class="view" id="v-aideDetail" data-title="AIDE">
+    <div id="aideBody"></div>
+  </section>
+
+  <!-- PAPIERS -->
+  <section class="view" id="v-papiers" data-title="MES PAPIERS" data-say="Prends tes papiers en photo. Comme ça tu les as toujours sur toi. Il y a sept papiers importants.">
+    <p class="big">PRENDS-LES EN PHOTO 📷</p>
+    <p>Comme ça, tu les as toujours avec toi.</p>
+    <ul class="pap" id="docs"></ul>
+    <div class="note">🔒 Les photos restent dans ton téléphone. Personne d'autre ne les voit.</div>
+  </section>
+
+</main>
+
+<input type="file" id="file" accept="image/*" capture="environment" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+var store = {
+  get: function(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set: function(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){  } }
+};
+
+/* ---------- navigation ---------- */
+var stack = ["home"];
+function go(id, push){
+  var v = document.getElementById("v-" + id);
+  if(!v) return;
+  var all = document.querySelectorAll(".view");
+  for(var i=0;i<all.length;i++) all[i].classList.toggle("on", all[i] === v);
+  if(push !== false){
+    if(id === "home") stack = ["home"]; else stack.push(id);
+  }
+  $("#ttl").textContent = v.getAttribute("data-title") || "MON MOIS";
+  $("#back").classList.toggle("hidden", id === "home");
+  window.scrollTo(0,0);
+  var s = v.getAttribute("data-say");
+  if(s) say(s);
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-go]");
+  if(b){ go(b.getAttribute("data-go")); }
+});
+$("#back").addEventListener("click", function(){
+  if(stack.length > 1){ stack.pop(); go(stack[stack.length-1], false); }
+  else go("home", false);
+});
+
+/* ---------- voix ---------- */
+var canSpeak = ("speechSynthesis" in window);
+$("#say").style.display = canSpeak ? "" : "none";
+function say(txt){
+  if(!canSpeak || !txt) return;
+  try{
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(txt);
+    u.lang = "fr-FR";
+    u.rate = 0.85;
+    var fr = speechSynthesis.getVoices().filter(function(v){ return /^fr/i.test(v.lang); })[0];
+    if(fr) u.voice = fr;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(canSpeak && speechSynthesis.getVoices().length === 0){
+  speechSynthesis.addEventListener("voiceschanged", function(){});
+}
+$("#say").addEventListener("click", function(){
+  var v = document.querySelector(".view.on");
+  var t = v && v.getAttribute("data-say");
+  if(t) say(t);
+});
+
+/* ---------- courses ---------- */
+var PRODS = [
+  {e:"🥛", n:"Lait", p:1.00}, {e:"🍞", n:"Pain", p:1.20},
+  {e:"🍝", n:"Pâtes", p:1.00}, {e:"🥚", n:"Œufs", p:2.50},
+  {e:"🫗", n:"Huile", p:2.00}, {e:"🍗", n:"Poulet", p:4.00},
+  {e:"🥫", n:"Conserve", p:1.50}, {e:"🧻", n:"Papier", p:3.00},
+  {e:"🍎", n:"Fruits", p:2.50}, {e:"🧼", n:"Savon", p:1.50},
+  {e:"🍼", n:"Couches", p:8.00}, {e:"💧", n:"Eau", p:1.50}
+];
+var budget = store.get("mm_budget", null);
+var cart = store.get("mm_cart", {});
+
+var pickNums = $("#pickNums");
+[20,30,40,50,60,100].forEach(function(v){
+  var b = document.createElement("button");
+  b.className = "num"; b.textContent = v + " €";
+  b.addEventListener("click", function(){ setBudget(v); });
+  pickNums.appendChild(b);
+});
+
+function setBudget(v){
+  budget = v; cart = {};
+  store.set("mm_budget", budget); store.set("mm_cart", cart);
+  $("#pick").classList.add("hidden");
+  $("#shop").classList.remove("hidden");
+  say("Tu as " + v + " euros. Touche les produits.");
+  renderShop();
+}
+$("#reset").addEventListener("click", function(){
+  budget = null; cart = {};
+  store.set("mm_budget", null); store.set("mm_cart", cart);
+  $("#shop").classList.add("hidden"); $("#pick").classList.remove("hidden");
+  window.scrollTo(0,0);
+});
+
+function renderShop(){
+  var box = $("#prods");
+  box.innerHTML = "";
+  PRODS.forEach(function(p, i){
+    var q = cart[i] || 0;
+    var d = document.createElement("div");
+    d.className = "prod";
+    d.innerHTML = '<span class="em">' + p.e + '</span>' +
+      '<span class="nm">' + p.n + '</span>' +
+      '<span class="pr">' + fmt(p.p) + '</span>' +
+      (q ? '<span class="qty">' + q + '</span><button class="minus" aria-label="Enlever">−</button>' : '');
+    d.addEventListener("click", function(ev){
+      if(ev.target.classList.contains("minus")) return;
+      cart[i] = (cart[i] || 0) + 1;
+      store.set("mm_cart", cart); renderShop();
+    });
+    var m = d.querySelector(".minus");
+    if(m) m.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      cart[i] = Math.max(0, (cart[i] || 0) - 1);
+      store.set("mm_cart", cart); renderShop();
+    });
+    box.appendChild(d);
+  });
+  var total = 0;
+  for(var k in cart) total += cart[k] * PRODS[k].p;
+  var rest = (budget || 0) - total;
+  $("#rest").textContent = fmt(rest);
+  $("#budget").classList.toggle("over", rest < 0);
+  $("#rest").previousElementSibling.textContent = rest < 0 ? "✋ TROP CHER" : "👍 IL TE RESTE";
+}
+
+function fmt(n){
+  if(n < 0) return "−" + Math.abs(n).toFixed(2).replace(".", ",") + " €";
+  return n.toFixed(2).replace(".", ",") + " €";
+}
+function fmtShort(n){ return (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0).replace(".", ",") + " €"; }
+
+if(budget !== null){ $("#pick").classList.add("hidden"); $("#shop").classList.remove("hidden"); renderShop(); }
+
+/* ---------- argent ---------- */
+var money = 0, days = 0;
+function renderMoney(){
+  $("#moneyV").textContent = fmtShort(money);
+  $("#daysV").textContent = days;
+  var per = days > 0 ? money / days : 0;
+  $("#perDay").textContent = fmtShort(per);
+}
+document.addEventListener("click", function(e){
+  var mv = e.target.closest("[data-mv]");
+  if(mv){
+    var d = parseInt(mv.getAttribute("data-d"), 10);
+    if(mv.getAttribute("data-mv") === "money") money = Math.max(0, money + d);
+    else days = Math.max(0, days + d);
+    renderMoney();
+  }
+  var dd = e.target.closest("[data-days]");
+  if(dd){ days = parseInt(dd.getAttribute("data-days"), 10); renderMoney(); }
+});
+renderMoney();
+
+/* ---------- aides ---------- */
+var AIDES = {
+  manger: { em:"🍽️", label:"JE N'AI RIEN À MANGER", say:"Tu n'as rien à manger. Va à la mairie, demande le CCAS. Ils donnent à manger et des papiers pour les aides.",
+    blocks:[
+      { t:"LE CCAS DE TA VILLE", d:"Va à la mairie et demande le CCAS. Ils donnent des colis alimentaires et des papiers pour les aides. C'est gratuit.", tel:null },
+      { t:"LES RESTOS DU CŒUR", d:"Inscription gratuite. Tu repars avec des repas et des paniers. Tu n'as pas besoin d'être seule pour y aller.", tel:null },
+      { t:"3939 — ALLÔ SERVICE PUBLIC", d:"Si tu ne sais pas où aller, appelle. Ils te disent l'adresse la plus proche.", tel:"3939" }
+    ],
+    phrase:"Bonjour, je n'ai pas de quoi manger cette semaine. Est-ce que vous pouvez m'aider ?",
+    papiers:["Ta pièce d'identité","Un papier avec ton adresse","Ce que tu gagnes, ou rien"]
+  },
+  logement: { em:"🏠", label:"JE N'AI PAS OÙ DORMIR", say:"Tu n'as pas où dormir. Appelle le 115. C'est gratuit, jour et nuit.",
+    blocks:[
+      { t:"115 — HÉBERGEMENT D'URGENCE", d:"Gratuit, jour et nuit. Dis que tu es sans logement ce soir. Ils cherchent une place.", tel:"115" },
+      { t:"LA MAIRIE / LE CCAS", d:"Le lendemain, va à la mairie. Ils peuvent t'aider pour un logement ou un hôtel quelques nuits.", tel:null }
+    ],
+    phrase:"Bonjour, je suis sans hébergement ce soir. J'ai besoin d'un hébergement d'urgence.",
+    papiers:["Ta pièce d'identité si tu l'as","Rien d'autre n'est obligatoire"]
+  },
+  argent: { em:"💶", label:"JE N'AI PAS D'ARGENT", say:"Tu n'as pas d'argent. Appelle le 3230, la CAF. Ils regardent à quelles aides tu as droit.",
+    blocks:[
+      { t:"3230 — LA CAF", d:"Demande la prime d'activité, l'aide au logement, le RSA. C'est eux qui versent l'argent des aides.", tel:"3230" },
+      { t:"3939 — ALLÔ SERVICE PUBLIC", d:"Tu ne sais pas à quoi tu as droit ? Ils répondent et te disent quoi faire.", tel:"3939" },
+      { t:"LA MISSION LOCALE (moins de 26 ans)", d:"Si tu as moins de 26 ans, tu as droit à la Garantie jeunes : une aide et un accompagnement pour travailler.", tel:null }
+    ],
+    phrase:"Bonjour, je n'ai pas de revenus en ce moment. Je voudrais savoir à quelles aides j'ai droit.",
+    papiers:["Ta pièce d'identité","Un papier avec ton adresse","Ton dernier revenu ou ton avis d'impôt"]
+  },
+  papiers: { em:"📄", label:"JE DOIS FAIRE DES PAPIERS", say:"Tu dois faire des papiers. Demande un rendez-vous avec une assistante sociale. Dis cette phrase au téléphone.",
+    blocks:[
+      { t:"UNE ASSISTANTE SOCIALE", d:"Appelle la mairie ou le CCAS et demande un rendez-vous avec une assistante sociale. C'est gratuit et confidentiel.", tel:null },
+      { t:"3939 — ALLÔ SERVICE PUBLIC", d:"Ils te disent quel papier il faut pour quoi, et où le faire près de chez toi.", tel:"3939" },
+      { t:"FRANCE SERVICES", d:"Un guichet où quelqu'un t'aide à remplir les papiers, gratuitement. Demande l'adresse au 3939.", tel:null }
+    ],
+    phrase:"Bonjour, je voudrais un rendez-vous avec une assistante sociale. Quels papiers je dois apporter ?",
+    papiers:["Ta pièce d'identité","Un papier avec ton adresse","Ta carte vitale","Ce que tu gagnes"]
+  },
+  danger: { em:"⚠️", label:"JE SUIS EN DANGER", say:"Si tu es en danger, appelle le 3919. C'est gratuit et anonyme. Si tu ne peux pas parler, envoie un SMS au 114.",
+    blocks:[
+      { t:"3919 — VIOLENCES FEMMES INFO", d:"Gratuit, anonyme, jour et nuit. Tu peux appeler sans donner ton nom. Ils t'orientent vers un hébergement et un avocat.", tel:"3919" },
+      { t:"17 — POLICE / GENDARMERIE", d:"Si quelqu'un te menace maintenant, tout de suite.", tel:"17" },
+      { t:"114 — PAR SMS", d:"Si tu ne peux pas parler : envoie un SMS au 114. Ils répondent par SMS.", tel:"114" }
+    ],
+    phrase:"Je suis en danger. J'ai besoin d'aide.",
+    papiers:["Rien. Tu peux appeler sans papiers et sans donner ton nom."]
+  },
+  adresse: { em:"🧾", label:"JE N'AI PAS DE PAPIER À MON NOM", say:"Si tu n'as pas de papier à ton nom, va au CCAS de Sury-le-Comtal. Ils peuvent te faire une attestation d'adresse gratuite. Sans elle, tu ne peux pas avoir la CAF.",
+    blocks:[
+      { t:"LE CCAS DE SURY-LE-COMTAL", d:"Demande une domiciliation. Tu reçois un papier avec une adresse à ton nom. C'est gratuit, c'est ton droit, et ça ne veut pas dire que tu dois de l'argent.", tel:"0477505269" },
+      { t:"FRANCE SERVICES DE SURY", d:"Ils t'aident à remplir les papiers, gratuitement, et ils peuvent appeler la CAF avec toi.", tel:"0426247278" },
+      { t:"LA MISSION LOCALE (moins de 26 ans)", d:"Si tu as moins de 26 ans, ils peuvent t'aider pour les papiers et pour le travail.", tel:null }
+    ],
+    phrase:"Bonjour, je n'ai pas de papier à mon nom. Je voudrais faire une domiciliation au CCAS. Qu'est-ce que je dois apporter ?",
+    papiers:["Ta pièce d'identité, si tu en as une","Un papier avec ton adresse actuelle, si tu en as un","Rien d'autre : viens comme tu es"]
+  },
+  sante: { em:"💊", label:"JE PRENDS DES MÉDICAMENTS", say:"Si tu prends beaucoup de médicaments et que ça coûte cher, demande la complémentaire santé solidaire. Les médicaments sont remboursés à cent pour cent.",
+    blocks:[
+      { t:"LA COMPLÉMENTAIRE SANTÉ SOLIDAIRE", d:"Avec elle, tu ne payes rien chez le médecin ni à la pharmacie. Demande-la à la CPAM. C'est gratuit.", tel:"3646" },
+      { t:"TON MÉDECIN TRAITANT", d:"Dis-lui que tu prends beaucoup de médicaments. Il peut demander le 100 % pour une maladie longue durée.", tel:null },
+      { t:"TON PHARMACIEN", d:"Demande-lui de revoir tous tes médicaments ensemble. C'est gratuit et ça évite les mélanges dangereux.", tel:null }
+    ],
+    phrase:"Bonjour, je voudrais demander la complémentaire santé solidaire. Quels papiers je dois apporter ?",
+    papiers:["Ta carte vitale","Un papier avec ton adresse","Ce que tu gagnes"]
+  },
+};
+
+
+var order = ["adresse","manger","logement","argent","sante","papiers","danger"];
+var list = $("#aidesList");
+order.forEach(function(k){
+  var a = AIDES[k];
+  var b = document.createElement("button");
+  b.className = "aide";
+  b.innerHTML = '<span class="em">' + a.em + '</span><span>' + a.label + '</span>';
+  b.addEventListener("click", function(){ showAide(k); });
+  list.appendChild(b);
+});
+
+
+var LOCAL = [
+  { n:"CCAS de Sury-le-Comtal", d:"Papier à ton nom, colis alimentaires, aide pour le loyer", tel:"0477505269" },
+  { n:"France Services de Sury", d:"CAF, CPAM, impôts : tout au même endroit, gratuit", tel:"0426247278" },
+  { n:"Mairie de Sury", d:"École, état civil", tel:"0477505250" }
+];
+(function(){
+  var box = document.getElementById("localBox");
+  if(!box) return;
+  var h = document.createElement("p");
+  h.className = "big";
+  h.style.marginTop = "20px";
+  h.textContent = "PRÈS DE CHEZ TOI";
+  box.appendChild(h);
+  LOCAL.forEach(function(l){
+    var d = document.createElement("div");
+    d.className = "card";
+    d.innerHTML = "<h2>" + l.n + "</h2><p>" + l.d + "</p>" +
+      '<a class="call" href="tel:' + l.tel + '">📞 APPELER</a>';
+    box.appendChild(d);
+  });
+})();
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+function showAide(k){
+  var a = AIDES[k];
+  var html = '<div class="phrase"><div class="k">TU DIS ÇA :</div><span class="q">« ' + esc(a.phrase) + ' »</span></div>';
+  html += '<button class="btn" id="sayPhrase">🔊 ÉCOUTER LA PHRASE</button>';
+  a.blocks.forEach(function(b){
+    html += '<div class="card" style="margin-top:12px"><h2>' + esc(b.t) + '</h2><p>' + esc(b.d) + '</p>';
+    if(b.tel) html += '<a class="call" href="tel:' + esc(b.tel) + '">📞 APPELER LE ' + esc(b.tel) + '</a>';
+    html += '</div>';
+  });
+  html += '<div class="card"><h2>📎 CE QU\'IL FAUT APPORTER</h2><ul class="pap">' +
+    a.papiers.map(function(p){ return '<li>• ' + esc(p) + '</li>'; }).join("") + '</ul></div>';
+  $("#aideBody").innerHTML = html;
+  $("#aideBody").querySelector("#sayPhrase").addEventListener("click", function(){ say(a.phrase); });
+  go("aideDetail");
+  say(a.say);
+  setTimeout(function(){
+    var v = document.getElementById("v-aideDetail");
+    v.setAttribute("data-title", a.label);
+    $("#ttl").textContent = a.label;
+  }, 0);
+}
+
+/* ---------- papiers ---------- */
+var DOCS = [
+  {id:"id", e:"🪪", n:"Pièce d'identité"},
+  {id:"adr", e:"🏠", n:"Papier de ton adresse"},
+  {id:"rev", e:"💶", n:"Ce que tu gagnes"},
+  {id:"caf", e:"📋", n:"Papier CAF"},
+  {id:"vit", e:"🩺", n:"Carte vitale"},
+  {id:"rib", e:"🏦", n:"RIB de ta banque"},
+  {id:"enf", e:"👶", n:"Papiers des enfants"}
+];
+var docsBox = $("#docs");
+DOCS.forEach(function(d){
+  var li = document.createElement("li");
+  li.className = "doc";
+  li.innerHTML = '<span class="em">' + d.e + '</span><span class="tx">' + d.n + '</span>' +
+    '<button class="ph" data-id="' + d.id + '" aria-label="Prendre en photo"><span>📷</span></button>';
+  li.querySelector(".ph").addEventListener("click", function(){
+    $("#file").setAttribute("data-id", d.id);
+    $("#file").click();
+  });
+  docsBox.appendChild(li);
+  paintDoc(d.id);
+});
+
+function paintDoc(id){
+  var ph = document.querySelector('.ph[data-id="' + id + '"]');
+  if(!ph) return;
+  var src = store.get("mm_pap_" + id, null);
+  if(src){ ph.classList.add("has"); ph.innerHTML = '<img alt="" src="' + src + '">'; }
+  else { ph.classList.remove("has"); ph.innerHTML = '<span>📷</span>'; }
+}
+
+var pendingId = null;
+$("#file").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  var id = $("#file").getAttribute("data-id");
+  if(!f || !id) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 700;
+      var s = Math.min(1, max / Math.max(img.width, img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      var data = c.toDataURL("image/jpeg", 0.6);
+      try{ localStorage.setItem("mm_pap_" + id, JSON.stringify(data)); }
+      catch(err){ alert("La mémoire du téléphone est pleine. Enlève une photo."); return; }
+      paintDoc(id);
+    };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+  e.target.value = "";
+});
+
+/* ---------- installation (appli) ---------- */
+if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+
+/* ---------- depart ---------- */
+renderMoney();
+var startView = (location.hash || "").replace("#", "");
+if(startView && document.getElementById("v-" + startView)) go(startView);
+})();
+</script>
+</body>
+</html>
